@@ -108,7 +108,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    df = pd.read_csv("long_covid_dataset.csv")
+    df = pd.read_csv("data/long_covid_dataset.csv")
     df["text"] = df["title"] + " " + df["abstract"]
 
     train, val, test = partition_dataset(df)
