@@ -1,5 +1,5 @@
 import pandas as pd
-from fetch import fetch_articles, parse_article
+from sklearn.model_selection import train_test_split
 
 def load_dataset(file_path):
     return pd.read_csv(
@@ -34,28 +34,20 @@ def clean_dataset(df):
 
     return df
 
-BATCH_SIZE = 200
+def partition_dataset(df):
+    train = {}
+    val = {}
 
-if __name__ == "__main__":
-    df = load_dataset("release_2026W38.tsv")
-    labels_df = clean_dataset(df)
-    labels_df["pmid"] = labels_df["pmid"].astype(str)
+    for year in range(2020, 2024):
+        subset = df[df["year"] == year]
 
-    pmids = labels_df["pmid"].tolist()
-    data = []
+        train[year], val[year] = train_test_split(
+            subset,
+            test_size=0.2,
+            random_state=42,
+            stratify=subset["long_covid"]
+        )
 
-    for i in range(0, len(pmids), BATCH_SIZE):
-        batch = pmids[i:i + BATCH_SIZE]
-        articles = fetch_articles(batch)
+    test = df[df["year"] >= 2024]
 
-        for article in articles:
-            data.append(parse_article(article))
-
-    articles_df = pd.DataFrame(data)
-    merged_df = articles_df.merge(labels_df, on="pmid", how="inner")
-
-    clean = merged_df.dropna(subset=["abstract", "year"]).copy()
-    clean = clean[clean["abstract"].str.strip() != ""].copy()
-    clean["year"] = clean["year"].astype(int)
-
-    clean.to_csv("long_covid_dataset.csv", index=False)
+    return train, val, test

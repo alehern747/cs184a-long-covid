@@ -1,6 +1,6 @@
 # cs184a-long-covid
 
-# Long COVID Document Classifier
+Long COVID Document Classifier
 
 ## Setup
 
@@ -35,4 +35,5 @@ The resulting long_covid_dataset.csv contains the following columns:
 ## Models
 
 TF-IDF + Logistic Regression
+
 PubMedBERT
