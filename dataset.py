@@ -51,3 +51,22 @@ def partition_dataset(df):
     test = df[df["year"] >= 2024]
 
     return train, val, test
+
+def select_years(partition, start_year, end_year):
+    return pd.concat([
+        partition[year]
+        for year in range(start_year, end_year + 1)
+    ])
+
+
+def sample_balanced(df, n, seed=42):
+    positive = df[df["long_covid"] == 1]
+    negative = df[df["long_covid"] == 0]
+
+    positive = positive.sample(n=n // 2, random_state=seed)
+    negative = negative.sample(n=n // 2, random_state=seed)
+
+    return pd.concat([positive, negative]).sample(
+        frac=1,
+        random_state=seed
+    )

@@ -53,7 +53,7 @@ def compute_metrics(eval_pred):
     }
 
 
-def train_pubmedbert(train_df, val_df):
+def train_pubmedbert(train_df, val_df, output_dir):
     set_seed(SEED)
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
@@ -67,7 +67,7 @@ def train_pubmedbert(train_df, val_df):
     val_dataset = prepare_dataset(val_df, tokenizer)
 
     args = TrainingArguments(
-        output_dir="checkpoints/pubmedbert",
+        output_dir=output_dir,
         learning_rate=2e-5,
         per_device_train_batch_size=8,
         per_device_eval_batch_size=8,
@@ -79,7 +79,8 @@ def train_pubmedbert(train_df, val_df):
         metric_for_best_model="f1",
         save_total_limit=1,
         seed=SEED,
-        report_to="none"
+        report_to="none",
+        fp16=True
     )
 
     trainer = Trainer(
