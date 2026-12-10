@@ -11,7 +11,6 @@ from eval import evaluate
 
 
 def evaluate_saved_model(model_name, model_path, test_df):
-
     if model_name == "logistic_regression":
         model = joblib.load(model_path / "model.joblib")
 
@@ -27,46 +26,25 @@ def evaluate_saved_model(model_name, model_path, test_df):
         )
         from models.pubmedbert import prepare_dataset
 
-        model = AutoModelForSequenceClassification.from_pretrained(
-            str(model_path / "final")
-        )
-
-        tokenizer = AutoTokenizer.from_pretrained(
-            str(model_path / "final")
-        )
-
+        model = AutoModelForSequenceClassification.from_pretrained(str(model_path / "final"))
+        tokenizer = AutoTokenizer.from_pretrained(str(model_path / "final"))
         test_dataset = prepare_dataset(test_df, tokenizer)
-
-        trainer = Trainer(
-            model=model,
-            data_collator=DataCollatorWithPadding(tokenizer)
-        )
+        trainer = Trainer(model=model, data_collator=DataCollatorWithPadding(tokenizer))
 
         output = trainer.predict(test_dataset)
 
         predictions = np.argmax(output.predictions, axis=1)
         probabilities = softmax(output.predictions, axis=1)[:, 1]
 
-    return evaluate(
-        test_df["long_covid"],
-        predictions,
-        probabilities
-    )
+    return evaluate(test_df["long_covid"],  predictions, probabilities)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
-    parser.add_argument(
-        "--model",
-        choices=["logistic_regression", "pubmedbert"],
-        required=True
-    )
+    parser.add_argument("--model", choices=["logistic_regression", "pubmedbert"], required=True)
 
-    parser.add_argument(
-        "--save-dir",
-        default="saved_models"
-    )
+    parser.add_argument("--save-dir", default="saved_models")
 
     args = parser.parse_args()
 
@@ -87,18 +65,12 @@ if __name__ == "__main__":
 
         print(f"\nEvaluating: {model_path.name}")
 
-        metrics = evaluate_saved_model(
-            args.model,
-            model_path,
-            test
-        )
+        metrics = evaluate_saved_model(args.model, model_path, test)
 
-        result = {
-            "model": args.model,
-            "experiment": model_path.name,
-            "test_samples": len(test),
-            **metrics
-        }
+        result = {"model": args.model,
+                  "experiment": model_path.name,
+                  "test_samples": len(test),
+                  **metrics}
 
         results.append(result)
         print(result)

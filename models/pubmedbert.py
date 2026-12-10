@@ -58,10 +58,7 @@ def train_pubmedbert(train_df, val_df, output_dir):
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
 
-    model = AutoModelForSequenceClassification.from_pretrained(
-        MODEL_NAME,
-        num_labels=2
-    )
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME, num_labels=2)
 
     train_dataset = prepare_dataset(train_df, tokenizer)
     val_dataset = prepare_dataset(val_df, tokenizer)

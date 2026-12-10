@@ -41,22 +41,14 @@ def partition_dataset(df):
     for year in range(2020, 2024):
         subset = df[df["year"] == year]
 
-        train[year], val[year] = train_test_split(
-            subset,
-            test_size=0.2,
-            random_state=42,
-            stratify=subset["long_covid"]
-        )
+        train[year], val[year] = train_test_split(subset, test_size=0.2, random_state=42, stratify=subset["long_covid"])
 
     test = df[df["year"] >= 2024]
 
     return train, val, test
 
 def select_years(partition, start_year, end_year):
-    return pd.concat([
-        partition[year]
-        for year in range(start_year, end_year + 1)
-    ])
+    return pd.concat([partition[year] for year in range(start_year, end_year + 1)])
 
 
 def sample_balanced(df, n, seed=42):
